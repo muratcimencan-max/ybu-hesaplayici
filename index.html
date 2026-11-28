@@ -8,6 +8,17 @@
   <label><input type="radio" name="c" value="k"> Kadın</label><br><br>
   <button onclick="hesapla()">Hesapla</button>
   <p id="sonuc"></p>
+
+  <hr style="margin:32px 0">
+
+  <h2>P/F Oranı ve ARDS (Berlin)</h2>
+  <label>PaO₂ (mmHg): <input id="pao2" type="number"></label><br><br>
+  <label>FiO₂ (%): <input id="fio2" type="number" placeholder="örn. 50"></label><br><br>
+  <label>PEEP (cmH₂O): <input id="peep" type="number"></label><br><br>
+  <button onclick="pfHesapla()">Hesapla</button>
+  <p id="pfSonuc"></p>
+  <p style="font-size:12px;color:#666">Berlin tanımı için akut başlangıç (≤1 hafta), bilateral opasite ve kardiyak olmayan ödem kriterleri de klinik olarak değerlendirilmelidir.</p>
+
   <script>
     function hesapla() {
       const boy = +document.getElementById('boy').value;
@@ -16,6 +27,25 @@
       const vt = (ibw * 6).toFixed(0) + '–' + (ibw * 8).toFixed(0);
       document.getElementById('sonuc').innerHTML =
         'IBW: <b>' + ibw.toFixed(1) + ' kg</b><br>Tidal volüm (6–8 ml/kg): <b>' + vt + ' ml</b>';
+    }
+
+    function pfHesapla() {
+      const pao2 = +document.getElementById('pao2').value;
+      const fio2 = +document.getElementById('fio2').value;
+      const peep = +document.getElementById('peep').value;
+      const out = document.getElementById('pfSonuc');
+      if (!pao2 || !fio2 || fio2 < 21 || fio2 > 100) {
+        out.innerHTML = 'Lütfen PaO₂ ve FiO₂ (%21–100) girin.';
+        return;
+      }
+      const pf = pao2 / (fio2 / 100);
+      let derece;
+      if (peep < 5) derece = 'Berlin sınıflaması için PEEP/CPAP ≥5 cmH₂O olmalı.';
+      else if (pf <= 100) derece = '<b style="color:#b00">Ağır ARDS</b> (≤100)';
+      else if (pf <= 200) derece = '<b style="color:#d60">Orta ARDS</b> (100–200)';
+      else if (pf <= 300) derece = '<b style="color:#a80">Hafif ARDS</b> (200–300)';
+      else derece = 'ARDS oksijenasyon kriteri yok (>300)';
+      out.innerHTML = 'P/F oranı: <b>' + pf.toFixed(0) + '</b><br>' + derece;
     }
   </script>
 </body>
