@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>YBÜ Hızlı Hesaplayıcı</title></head>
+<body style="font-family:sans-serif;max-width:400px;margin:40px auto;padding:0 16px">
+  <h2>İdeal Vücut Ağırlığı (IBW)</h2>
+  <label>Boy (cm): <input id="boy" type="number"></label><br><br>
+  <label><input type="radio" name="c" value="e" checked> Erkek</label>
+  <label><input type="radio" name="c" value="k"> Kadın</label><br><br>
+  <button onclick="hesapla()">Hesapla</button>
+  <p id="sonuc"></p>
+  <script>
+    function hesapla() {
+      const boy = +document.getElementById('boy').value;
+      const erkek = document.querySelector('input[name=c]:checked').value === 'e';
+      const ibw = (erkek ? 50 : 45.5) + 0.91 * (boy - 152.4);
+      const vt = (ibw * 6).toFixed(0) + '–' + (ibw * 8).toFixed(0);
+      document.getElementById('sonuc').innerHTML =
+        'IBW: <b>' + ibw.toFixed(1) + ' kg</b><br>Tidal volüm (6–8 ml/kg): <b>' + vt + ' ml</b>';
+    }
+  </script>
+</body>
+</html>
