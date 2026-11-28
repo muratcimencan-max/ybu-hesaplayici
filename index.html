@@ -1,52 +1,260 @@
 <!DOCTYPE html>
 <html lang="tr">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>YBÜ Hızlı Hesaplayıcı</title></head>
-<body style="font-family:sans-serif;max-width:400px;margin:40px auto;padding:0 16px">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YBÜ Hızlı Hesaplayıcı</title>
+<style>
+  body{font-family:system-ui,sans-serif;max-width:480px;margin:24px auto;padding:0 16px;color:#222}
+  h1{font-size:20px;margin-bottom:12px}
+  h2{font-size:17px;margin:4px 0 12px}
+  .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+  .tabs button{padding:6px 10px;border:1px solid #bbb;background:#f4f4f4;border-radius:6px;cursor:pointer;font-size:14px}
+  .tabs button.on{background:#1f6feb;color:#fff;border-color:#1f6feb}
+  section{display:none}
+  section.on{display:block}
+  label{display:block;margin:8px 0}
+  input,select{padding:4px;font-size:15px;max-width:150px}
+  .btn{margin-top:8px;padding:8px 16px;font-size:15px;cursor:pointer}
+  .out{margin-top:12px;padding:10px;background:#f6f8fa;border-radius:6px;min-height:20px}
+  .out:empty{display:none}
+  .note{font-size:12px;color:#666;margin-top:10px}
+  .row{display:flex;gap:12px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<h1>YBÜ Hızlı Hesaplayıcı</h1>
+
+<div class="tabs" id="tabs">
+  <button data-t="ibw" class="on">IBW</button>
+  <button data-t="pf">P/F · ARDS</button>
+  <button data-t="inf">İnfüzyon</button>
+  <button data-t="sofa">SOFA</button>
+  <button data-t="elk">Elektrolit</button>
+  <button data-t="crcl">CrCl</button>
+</div>
+
+<!-- IBW -->
+<section id="ibw" class="on">
   <h2>İdeal Vücut Ağırlığı (IBW)</h2>
-  <label>Boy (cm): <input id="boy" type="number"></label><br><br>
+  <label>Boy (cm): <input id="boy" type="number"></label>
   <label><input type="radio" name="c" value="e" checked> Erkek</label>
-  <label><input type="radio" name="c" value="k"> Kadın</label><br><br>
-  <button onclick="hesapla()">Hesapla</button>
-  <p id="sonuc"></p>
+  <label><input type="radio" name="c" value="k"> Kadın</label>
+  <button class="btn" onclick="hesapla()">Hesapla</button>
+  <div class="out" id="sonuc"></div>
+</section>
 
-  <hr style="margin:32px 0">
-
+<!-- P/F -->
+<section id="pf">
   <h2>P/F Oranı ve ARDS (Berlin)</h2>
-  <label>PaO₂ (mmHg): <input id="pao2" type="number"></label><br><br>
-  <label>FiO₂ (%): <input id="fio2" type="number" placeholder="örn. 50"></label><br><br>
-  <label>PEEP (cmH₂O): <input id="peep" type="number"></label><br><br>
-  <button onclick="pfHesapla()">Hesapla</button>
-  <p id="pfSonuc"></p>
-  <p style="font-size:12px;color:#666">Berlin tanımı için akut başlangıç (≤1 hafta), bilateral opasite ve kardiyak olmayan ödem kriterleri de klinik olarak değerlendirilmelidir.</p>
+  <label>PaO₂ (mmHg): <input id="pao2" type="number"></label>
+  <label>FiO₂ (%): <input id="fio2" type="number" placeholder="örn. 50"></label>
+  <label>PEEP (cmH₂O): <input id="peep" type="number"></label>
+  <button class="btn" onclick="pfHesapla()">Hesapla</button>
+  <div class="out" id="pfSonuc"></div>
+  <p class="note">Berlin tanımı için akut başlangıç (≤1 hafta), bilateral opasite ve kardiyak olmayan ödem kriterleri de klinik olarak değerlendirilmelidir.</p>
+</section>
 
-  <script>
-    function hesapla() {
-      const boy = +document.getElementById('boy').value;
-      const erkek = document.querySelector('input[name=c]:checked').value === 'e';
-      const ibw = (erkek ? 50 : 45.5) + 0.91 * (boy - 152.4);
-      const vt = (ibw * 6).toFixed(0) + '–' + (ibw * 8).toFixed(0);
-      document.getElementById('sonuc').innerHTML =
-        'IBW: <b>' + ibw.toFixed(1) + ' kg</b><br>Tidal volüm (6–8 ml/kg): <b>' + vt + ' ml</b>';
-    }
+<!-- İNFÜZYON -->
+<section id="inf">
+  <h2>İnfüzyon Hızı (mcg/kg/dk ↔ ml/saat)</h2>
+  <label>İlaç (hazır sulandırma):
+    <select id="ilac" onchange="ilacSec()">
+      <option value="">— Elle gir —</option>
+      <option value="4|50">Noradrenalin 4 mg / 50 ml</option>
+      <option value="8|50">Noradrenalin 8 mg / 50 ml</option>
+      <option value="4|50">Adrenalin 4 mg / 50 ml</option>
+      <option value="250|50">Dobutamin 250 mg / 50 ml</option>
+      <option value="200|50">Dopamin 200 mg / 50 ml</option>
+    </select>
+  </label>
+  <div class="row">
+    <label>İlaç (mg): <input id="mg" type="number"></label>
+    <label>Hacim (ml): <input id="ml" type="number"></label>
+  </div>
+  <label>Kilo (kg): <input id="kg" type="number"></label>
+  <label>Doz (mcg/kg/dk): <input id="doz" type="number" step="0.01"></label>
+  <button class="btn" onclick="infDozdan()">Doz → ml/saat</button>
+  <label style="margin-top:16px">Hız (ml/saat): <input id="hiz" type="number" step="0.1"></label>
+  <button class="btn" onclick="infHizdan()">ml/saat → Doz</button>
+  <div class="out" id="infSonuc"></div>
+  <p class="note">Hazır seçenekler yalnızca örnektir; ünitenizin standart sulandırmasını kullanın. Pompaya girmeden önce sonucu ikinci bir kişiyle kontrol edin.</p>
+</section>
 
-    function pfHesapla() {
-      const pao2 = +document.getElementById('pao2').value;
-      const fio2 = +document.getElementById('fio2').value;
-      const peep = +document.getElementById('peep').value;
-      const out = document.getElementById('pfSonuc');
-      if (!pao2 || !fio2 || fio2 < 21 || fio2 > 100) {
-        out.innerHTML = 'Lütfen PaO₂ ve FiO₂ (%21–100) girin.';
-        return;
-      }
-      const pf = pao2 / (fio2 / 100);
-      let derece;
-      if (peep < 5) derece = 'Berlin sınıflaması için PEEP/CPAP ≥5 cmH₂O olmalı.';
-      else if (pf <= 100) derece = '<b style="color:#b00">Ağır ARDS</b> (≤100)';
-      else if (pf <= 200) derece = '<b style="color:#d60">Orta ARDS</b> (100–200)';
-      else if (pf <= 300) derece = '<b style="color:#a80">Hafif ARDS</b> (200–300)';
-      else derece = 'ARDS oksijenasyon kriteri yok (>300)';
-      out.innerHTML = 'P/F oranı: <b>' + pf.toFixed(0) + '</b><br>' + derece;
+<!-- SOFA -->
+<section id="sofa">
+  <h2>SOFA Skoru</h2>
+  <label>PaO₂/FiO₂: <input id="s_pf" type="number"></label>
+  <label><input id="s_mv" type="checkbox"> Solunum desteği var (MV / NIV)</label>
+  <label>Trombosit (×10³/µL): <input id="s_plt" type="number"></label>
+  <label>Bilirubin (mg/dL): <input id="s_bil" type="number" step="0.1"></label>
+  <label>Kardiyovasküler:
+    <select id="s_kv">
+      <option value="0">OAB ≥70 mmHg</option>
+      <option value="1">OAB &lt;70 mmHg</option>
+      <option value="2">Dopamin ≤5 veya dobutamin (herhangi doz)</option>
+      <option value="3">Dopamin &gt;5 veya adrenalin/noradrenalin ≤0,1</option>
+      <option value="4">Dopamin &gt;15 veya adrenalin/noradrenalin &gt;0,1</option>
+    </select>
+  </label>
+  <label>GKS: <input id="s_gks" type="number" min="3" max="15"></label>
+  <label>Kreatinin (mg/dL): <input id="s_cr" type="number" step="0.1"></label>
+  <label>İdrar (ml/gün, opsiyonel): <input id="s_idr" type="number"></label>
+  <button class="btn" onclick="sofaHesapla()">Hesapla</button>
+  <div class="out" id="sofaSonuc"></div>
+  <p class="note">Vazopressör dozları mcg/kg/dk, en az 1 saat süreyle. Sepsis (Sepsis-3): enfeksiyon şüphesiyle birlikte bazale göre SOFA'da ≥2 puan artış. Sedasyon altında GKS için sedasyon öncesi tahmini değer kullanılır.</p>
+</section>
+
+<!-- ELEKTROLİT -->
+<section id="elk">
+  <h2>Kan Gazı / Elektrolit</h2>
+  <div class="row">
+    <label>Na (mmol/L): <input id="e_na" type="number"></label>
+    <label>Cl (mmol/L): <input id="e_cl" type="number"></label>
+  </div>
+  <div class="row">
+    <label>HCO₃ (mmol/L): <input id="e_hco3" type="number" step="0.1"></label>
+    <label>Albümin (g/dL): <input id="e_alb" type="number" step="0.1"></label>
+  </div>
+  <div class="row">
+    <label>Total Ca (mg/dL): <input id="e_ca" type="number" step="0.1"></label>
+    <label>Glukoz (mg/dL): <input id="e_glu" type="number"></label>
+  </div>
+  <button class="btn" onclick="elkHesapla()">Hesapla</button>
+  <div class="out" id="elkSonuc"></div>
+  <p class="note">Yalnızca girilen değerlere göre hesaplanabilenler gösterilir. Anyon açığı normali laboratuvara göre değişir (genellikle 8–12). Kritik hastada iyonize Ca ölçümü düzeltilmiş Ca'dan daha güvenilirdir.</p>
+</section>
+
+<!-- CrCl -->
+<section id="crcl">
+  <h2>Kreatinin Klirensi (Cockcroft-Gault)</h2>
+  <label>Yaş (yıl): <input id="c_yas" type="number"></label>
+  <label>Kilo (kg): <input id="c_kg" type="number"></label>
+  <label>Kreatinin (mg/dL): <input id="c_cr" type="number" step="0.01"></label>
+  <label><input type="radio" name="cc" value="e" checked> Erkek</label>
+  <label><input type="radio" name="cc" value="k"> Kadın</label>
+  <button class="btn" onclick="crclHesapla()">Hesapla</button>
+  <div class="out" id="crclSonuc"></div>
+  <p class="note">Obez hastada IBW ya da düzeltilmiş ağırlık kullanılması önerilir. Kreatinin hızla değişirken (AKI) formül güvenilir değildir.</p>
+</section>
+
+<script>
+  // Sekmeler
+  document.getElementById('tabs').addEventListener('click', e => {
+    const t = e.target.dataset.t; if (!t) return;
+    document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+    document.querySelectorAll('section').forEach(s => s.classList.toggle('on', s.id === t));
+  });
+  const v = id => parseFloat(document.getElementById(id).value);
+  const yaz = (id, html) => document.getElementById(id).innerHTML = html;
+
+  // IBW
+  function hesapla() {
+    const boy = +document.getElementById('boy').value;
+    const erkek = document.querySelector('input[name=c]:checked').value === 'e';
+    const ibw = (erkek ? 50 : 45.5) + 0.91 * (boy - 152.4);
+    const vt = (ibw * 6).toFixed(0) + '–' + (ibw * 8).toFixed(0);
+    document.getElementById('sonuc').innerHTML =
+      'IBW: <b>' + ibw.toFixed(1) + ' kg</b><br>Tidal volüm (6–8 ml/kg): <b>' + vt + ' ml</b>';
+  }
+
+  // P/F
+  function pfHesapla() {
+    const pao2 = +document.getElementById('pao2').value;
+    const fio2 = +document.getElementById('fio2').value;
+    const peep = +document.getElementById('peep').value;
+    const out = document.getElementById('pfSonuc');
+    if (!pao2 || !fio2 || fio2 < 21 || fio2 > 100) {
+      out.innerHTML = 'Lütfen PaO₂ ve FiO₂ (%21–100) girin.';
+      return;
     }
-  </script>
+    const pf = pao2 / (fio2 / 100);
+    let derece;
+    if (peep < 5) derece = 'Berlin sınıflaması için PEEP/CPAP ≥5 cmH₂O olmalı.';
+    else if (pf <= 100) derece = '<b style="color:#b00">Ağır ARDS</b> (≤100)';
+    else if (pf <= 200) derece = '<b style="color:#d60">Orta ARDS</b> (100–200)';
+    else if (pf <= 300) derece = '<b style="color:#a80">Hafif ARDS</b> (200–300)';
+    else derece = 'ARDS oksijenasyon kriteri yok (>300)';
+    out.innerHTML = 'P/F oranı: <b>' + pf.toFixed(0) + '</b><br>' + derece;
+  }
+
+  // İnfüzyon
+  function ilacSec() {
+    const s = document.getElementById('ilac').value;
+    if (!s) return;
+    const [mg, ml] = s.split('|');
+    document.getElementById('mg').value = mg;
+    document.getElementById('ml').value = ml;
+  }
+  function konsantrasyon() {
+    const mg = v('mg'), ml = v('ml'), kg = v('kg');
+    if (!(mg > 0 && ml > 0 && kg > 0)) { yaz('infSonuc', 'Lütfen ilaç miktarı, hacim ve kilo girin.'); return null; }
+    return { c: mg * 1000 / ml, kg };   // mcg/ml
+  }
+  function infDozdan() {
+    const k = konsantrasyon(); if (!k) return;
+    const doz = v('doz');
+    if (!(doz >= 0)) { yaz('infSonuc', 'Lütfen doz girin.'); return; }
+    const hiz = doz * k.kg * 60 / k.c;
+    document.getElementById('hiz').value = hiz.toFixed(1);
+    yaz('infSonuc', 'Konsantrasyon: ' + k.c.toFixed(0) + ' mcg/ml<br>Hız: <b>' + hiz.toFixed(1) + ' ml/saat</b>');
+  }
+  function infHizdan() {
+    const k = konsantrasyon(); if (!k) return;
+    const hiz = v('hiz');
+    if (!(hiz >= 0)) { yaz('infSonuc', 'Lütfen hız girin.'); return; }
+    const doz = hiz * k.c / (k.kg * 60);
+    document.getElementById('doz').value = doz.toFixed(3);
+    yaz('infSonuc', 'Konsantrasyon: ' + k.c.toFixed(0) + ' mcg/ml<br>Doz: <b>' + doz.toFixed(3) + ' mcg/kg/dk</b>');
+  }
+
+  // SOFA
+  function sofaHesapla() {
+    const pf = v('s_pf'), mv = document.getElementById('s_mv').checked;
+    const plt = v('s_plt'), bil = v('s_bil'), gks = v('s_gks'), cr = v('s_cr'), idr = v('s_idr');
+    const kv = +document.getElementById('s_kv').value;
+    if ([pf, plt, bil, gks, cr].some(isNaN)) { yaz('sofaSonuc', 'Lütfen idrar dışındaki tüm alanları doldurun.'); return; }
+
+    let sol = pf >= 400 ? 0 : pf >= 300 ? 1 : 2;
+    if (mv && pf < 200) sol = pf < 100 ? 4 : 3;
+    const koa = plt >= 150 ? 0 : plt >= 100 ? 1 : plt >= 50 ? 2 : plt >= 20 ? 3 : 4;
+    const kc = bil < 1.2 ? 0 : bil < 2 ? 1 : bil < 6 ? 2 : bil < 12 ? 3 : 4;
+    const msS = gks >= 15 ? 0 : gks >= 13 ? 1 : gks >= 10 ? 2 : gks >= 6 ? 3 : 4;
+    let bob = cr < 1.2 ? 0 : cr < 2 ? 1 : cr < 3.5 ? 2 : cr < 5 ? 3 : 4;
+    if (!isNaN(idr)) { if (idr < 200) bob = 4; else if (idr < 500) bob = Math.max(bob, 3); }
+
+    const top = sol + koa + kc + kv + msS + bob;
+    yaz('sofaSonuc',
+      'Solunum ' + sol + ' · Koagülasyon ' + koa + ' · Karaciğer ' + kc + '<br>' +
+      'Kardiyovasküler ' + kv + ' · SSS ' + msS + ' · Böbrek ' + bob + '<br>' +
+      '<b>Toplam SOFA: ' + top + ' / 24</b>');
+  }
+
+  // Elektrolit
+  function elkHesapla() {
+    const na = v('e_na'), cl = v('e_cl'), hco3 = v('e_hco3'), alb = v('e_alb'), ca = v('e_ca'), glu = v('e_glu');
+    const s = [];
+    if (![na, cl, hco3].some(isNaN)) {
+      const ag = na - (cl + hco3);
+      s.push('Anyon açığı: <b>' + ag.toFixed(1) + '</b> mmol/L');
+      if (!isNaN(alb)) s.push('Albümin düzeltilmiş anyon açığı: <b>' + (ag + 2.5 * (4 - alb)).toFixed(1) + '</b> mmol/L');
+    }
+    if (!isNaN(ca) && !isNaN(alb)) s.push('Düzeltilmiş Ca: <b>' + (ca + 0.8 * (4 - alb)).toFixed(1) + '</b> mg/dL');
+    if (!isNaN(na) && !isNaN(glu) && glu > 100) {
+      const d16 = na + 1.6 * (glu - 100) / 100, d24 = na + 2.4 * (glu - 100) / 100;
+      s.push('Düzeltilmiş Na: <b>' + d16.toFixed(1) + '</b> (Katz, 1,6) / <b>' + d24.toFixed(1) + '</b> (Hillier, 2,4) mmol/L');
+    }
+    yaz('elkSonuc', s.length ? s.join('<br>') : 'Hesaplama için yeterli değer girilmedi.');
+  }
+
+  // Cockcroft-Gault
+  function crclHesapla() {
+    const yas = v('c_yas'), kg = v('c_kg'), cr = v('c_cr');
+    if (!(yas > 0 && kg > 0 && cr > 0)) { yaz('crclSonuc', 'Lütfen yaş, kilo ve kreatinin girin.'); return; }
+    const kadin = document.querySelector('input[name=cc]:checked').value === 'k';
+    const crcl = (140 - yas) * kg / (72 * cr) * (kadin ? 0.85 : 1);
+    yaz('crclSonuc', 'Kreatinin klirensi: <b>' + crcl.toFixed(0) + ' ml/dk</b>');
+  }
+</script>
 </body>
 </html>
